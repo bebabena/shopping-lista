@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Živić Lista</title>
+
+  <!-- PWA -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Živić Lista" />
+  <meta name="theme-color" content="#3d5c36" />
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBmWYG6mor7SAL8laaBeT7kvPuEWejllxM",
+      authDomain: "shoping-lista-7dc58.firebaseapp.com",
+      databaseURL: "https://shoping-lista-7dc58-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "shoping-lista-7dc58",
+      storageBucket: "shoping-lista-7dc58.firebasestorage.app",
+      messagingSenderId: "588508043232",
+      appId: "1:588508043232:web:bd0e4a00f961b7e028fd85"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const listRef = ref(db, "zivic-lista/items");
+
+    const INITIAL_ITEMS = [
+      { id: 1,  name: "Povrće razno",            category: "Voće i povrće",            checked: false },
+      { id: 2,  name: "Krastavci zour (ne žute)", category: "Voće i povrće",            checked: false },
+      { id: 3,  name: "Jabuke elstar",            category: "Voće i povrće",            checked: false },
+      { id: 4,  name: "Avocado",                  category: "Voće i povrće",            checked: false },
+      { id: 5,  name: "Bosui",                    category: "Voće i povrće",            checked: false },
+      { id: 6,  name: "Abergina",                 category: "Voće i povrće",            checked: false },
+      { id: 7,  name: "Gljive",                   category: "Voće i povrće",            checked: false },
+      { id: 8,  name: "Kapula",                   category: "Voće i povrće",            checked: false },
+      { id: 9,  name: "Naranča",                  category: "Voće i povrće",            checked: false },
+      { id: 10, name: "Salata",                   category: "Voće i povrće",            checked: false },
+      { id: 11, name: "Jaja",                     category: "Mliječni i jaja",          checked: false },
+      { id: 12, name: "Mlijeko",                  category: "Mliječni i jaja",          checked: false },
+      { id: 13, name: "Jogurt",                   category: "Mliječni i jaja",          checked: false },
+      { id: 14, name: "Vrhnje oatly za kuhanje",  category: "Mliječni i jaja",          checked: false },
+      { id: 15, name: "Slagroom",                 category: "Mliječni i jaja",          checked: false },
+      { id: 16, name: "Tofu",                     category: "Biljni proteini",          checked: false },
+      { id: 17, name: "Vege meso",                category: "Biljni proteini",          checked: false },
+      { id: 18, name: "Salame",                   category: "Biljni proteini",          checked: false },
+      { id: 19, name: "Pašta",                    category: "Žitarice i suhe namirnice",checked: false },
+      { id: 20, name: "Riza arborio",             category: "Žitarice i suhe namirnice",checked: false },
+      { id: 21, name: "Riza jasmin",              category: "Žitarice i suhe namirnice",checked: false },
+      { id: 22, name: "Parel couscous",           category: "Žitarice i suhe namirnice",checked: false },
+      { id: 23, name: "Kinoa",                    category: "Žitarice i suhe namirnice",checked: false },
+      { id: 24, name: "Nudle",                    category: "Žitarice i suhe namirnice",checked: false },
+      { id: 25, name: "Grah",                     category: "Žitarice i suhe namirnice",checked: false },
+      { id: 26, name: "Grah suhi",               category: "Žitarice i suhe namirnice",checked: false },
+      { id: 27, name: "Oats",                     category: "Žitarice i suhe namirnice",checked: false },
+      { id: 28, name: "Chia",                     category: "Žitarice i suhe namirnice",checked: false },
+      { id: 29, name: "Brašno",                   category: "Žitarice i suhe namirnice",checked: false },
+      { id: 30, name: "Kvasac",                   category: "Žitarice i suhe namirnice",checked: false },
+      { id: 31, name: "Cornstarch",               category: "Žitarice i suhe namirnice",checked: false },
+      { id: 32, name: "Soda bikarbona",           category: "Žitarice i suhe namirnice",checked: false },
+      { id: 33, name: "Smrznute kroasani",        category: "Smrznuto",                 checked: false },
+      { id: 34, name: "Smrznuto voće",            category: "Smrznuto",                 checked: false },
+      { id: 35, name: "Pasata",                   category: "Konzerve, umaci i začini", checked: false },
+      { id: 36, name: "Papar zrno",               category: "Konzerve, umaci i začini", checked: false },
+      { id: 37, name: "Sol",                      category: "Konzerve, umaci i začini", checked: false },
+      { id: 38, name: "Papar",                    category: "Konzerve, umaci i začini", checked: false },
+      { id: 39, name: "Pastica za juhu",          category: "Konzerve, umaci i začini", checked: false },
+      { id: 40, name: "Ulje sunc",                category: "Konzerve, umaci i začini", checked: false },
+      { id: 41, name: "Hummus",                   category: "Konzerve, umaci i začini", checked: false },
+      { id: 42, name: "Majonez",                  category: "Konzerve, umaci i začini", checked: false },
+      { id: 43, name: "Tahini",                   category: "Konzerve, umaci i začini", checked: false },
+      { id: 44, name: "Čokolada za kuhanje",      category: "Konzerve, umaci i začini", checked: false },
+      { id: 45, name: "Kruh",                     category: "Kruh i pekarski",          checked: false },
+      { id: 46, name: "Krispici",                 category: "Grickalice i slatkiši",    checked: false },
+      { id: 47, name: "Nutela",                   category: "Grickalice i slatkiši",    checked: false },
+      { id: 48, name: "Madeline",                 category: "Grickalice i slatkiši",    checked: false },
+      { id: 49, name: "Vanilij šećer",            category: "Grickalice i slatkiši",    checked: false },
+      { id: 50, name: "Šećer",                    category: "Grickalice i slatkiši",    checked: false },
+      { id: 51, name: "Pivo",                     category: "Piće",                     checked: false },
+      { id: 52, name: "Wc papir",                 category: "Kućanske potrepštine",     checked: false },
+      { id: 53, name: "Štapići za uho",           category: "Kućanske potrepštine",     checked: false },
+      { id: 54, name: "Mix maks",                 category: "Kućanske potrepštine",     checked: false },
+      { id: 55, name: "Tablete za mašinu",        category: "Kućanske potrepštine",     checked: false },
+      { id: 56, name: "Vreće za smeće",           category: "Kućanske potrepštine",     checked: false },
+    ];
+
+    const EMOJIS = {
+      "Voće i povrće": "🥦",
+      "Mliječni i jaja": "🥛",
+      "Biljni proteini": "🌱",
+      "Žitarice i suhe namirnice": "🌾",
+      "Smrznuto": "❄️",
+      "Konzerve, umaci i začini": "🫙",
+      "Kruh i pekarski": "🍞",
+      "Grickalice i slatkiši": "🍫",
+      "Piće": "🍺",
+      "Kućanske potrepštine": "🧻",
+    };
+
+    let items = [];
+    let filter = "sve";
+    let showAdd = false;
+    let syncing = false;
+    let lastSync = null;
+
+    // ── Firebase sync ──────────────────────────────────────────────────────────
+    async function initData() {
+      const snap = await get(listRef);
+      if (!snap.exists()) {
+        await set(listRef, INITIAL_ITEMS);
+      }
+      onValue(listRef, (snapshot) => {
+        items = snapshot.val() || [];
+        lastSync = new Date();
+        render();
+      });
+    }
+
+    async function save() {
+      syncing = true;
+      renderHeader();
+      await set(listRef, items);
+      syncing = false;
+      lastSync = new Date();
+      renderHeader();
+    }
+
+    // ── Actions ────────────────────────────────────────────────────────────────
+    window.toggleItem = function(id) {
+      items = items.map(i => i.id === id ? { ...i, checked: !i.checked } : i);
+      render();
+      save();
+    };
+
+    window.deleteItem = function(id) {
+      items = items.filter(i => i.id !== id);
+      render();
+      save();
+    };
+
+    window.clearChecked = function() {
+      items = items.map(i => ({ ...i, checked: false }));
+      render();
+      save();
+    };
+
+    window.setFilter = function(f) {
+      filter = f;
+      render();
+    };
+
+    window.openAdd = function() {
+      showAdd = true;
+      render();
+      setTimeout(() => document.getElementById('new-item-input')?.focus(), 50);
+    };
+
+    window.closeAdd = function() {
+      showAdd = false;
+      render();
+    };
+
+    window.addItem = function() {
+      const input = document.getElementById('new-item-input');
+      const catSelect = document.getElementById('new-item-cat');
+      const name = input?.value?.trim();
+      const category = catSelect?.value;
+      if (!name) return;
+      const newId = Date.now();
+      items = [...items, { id: newId, name, category, checked: false }];
+      showAdd = false;
+      render();
+      save();
+    };
+
+    window.handleAddKey = function(e) {
+      if (e.key === 'Enter') window.addItem();
+    };
+
+    // ── Render ─────────────────────────────────────────────────────────────────
+    function getCategories() {
+      return [...new Set(items.map(i => i.category))];
+    }
+
+    function filteredItems(cat) {
+      return items.filter(i => {
+        if (i.category !== cat) return false;
+        if (filter === 'needed') return !i.checked;
+        if (filter === 'done') return i.checked;
+        return true;
+      });
+    }
+
+    function renderHeader() {
+      const totalDone = items.filter(i => i.checked).length;
+      const totalNeeded = items.filter(i => !i.checked).length;
+      const pct = items.length ? (totalDone / items.length) * 100 : 0;
+      const syncEl = document.getElementById('sync-status');
+      if (syncEl) {
+        syncEl.innerHTML = syncing
+          ? '<span class="sync-dot"></span> syncing'
+          : lastSync ? `✓ ${lastSync.getHours()}:${String(lastSync.getMinutes()).padStart(2,'0')}` : '';
+      }
+      const doneEl = document.getElementById('count-done');
+      const neededEl = document.getElementById('count-needed');
+      const fillEl = document.getElementById('progress-fill');
+      if (doneEl) doneEl.textContent = `${totalDone} kupljeno`;
+      if (neededEl) neededEl.textContent = `${totalNeeded} ostalo`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+    }
+
+    function render() {
+      const totalDone = items.filter(i => i.checked).length;
+      const totalNeeded = items.filter(i => !i.checked).length;
+      const pct = items.length ? (totalDone / items.length) * 100 : 0;
+      const categories = getCategories();
+
+      // Filter buttons
+      ['sve','needed','done'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (btn) btn.className = 'filter-btn' + (filter === f ? ' active' : '');
+      });
+
+      // Clear button
+      const clearBtn = document.getElementById('clear-btn');
+      if (clearBtn) clearBtn.style.display = totalDone > 0 ? 'inline' : 'none';
+
+      // Progress
+      renderHeader();
+
+      // List
+      const listEl = document.getElementById('list');
+      if (!listEl) return;
+
+      let html = '';
+      let anyVisible = false;
+
+      categories.forEach(cat => {
+        const catItems = filteredItems(cat);
+        if (catItems.length === 0) return;
+        anyVisible = true;
+        html += `<div class="cat-section">
+          <div class="cat-header">${EMOJIS[cat] || '•'} ${cat}</div>
+          <div class="cat-card">`;
+        catItems.forEach((item, idx) => {
+          html += `
+            ${idx > 0 ? '<div class="divider"></div>' : ''}
+            <div class="item-row" onclick="toggleItem(${item.id})">
+              <div class="check-box ${item.checked ? 'done' : ''}">
+                ${item.checked ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+              </div>
+              <span class="item-name ${item.checked ? 'done' : ''}">${item.name}</span>
+              <button class="delete-btn" onclick="event.stopPropagation(); deleteItem(${item.id})">×</button>
+            </div>`;
+        });
+        html += `</div></div>`;
+      });
+
+      if (!anyVisible) {
+        html = `<div class="empty">${filter === 'done' ? 'Još ništa kupljeno 🛒' : 'Lista je prazna! 🎉'}</div>`;
+      }
+
+      listEl.innerHTML = html;
+
+      // Add modal
+      const modal = document.getElementById('modal');
+      if (modal) modal.style.display = showAdd ? 'flex' : 'none';
+
+      // Populate category select
+      if (showAdd) {
+        const sel = document.getElementById('new-item-cat');
+        if (sel && sel.children.length === 0) {
+          categories.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = `${EMOJIS[c] || ''} ${c}`;
+            sel.appendChild(opt);
+          });
+        }
+      }
+    }
+
+    // ── Boot ───────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      render();
+      initData();
+    });
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700&display=swap');
+
+    :root {
+      --bg: #f4f7f2;
+      --header: #3d5c36;
+      --green: #7a9e70;
+      --green-dark: #5e8055;
+      --green-deep: #3d5c36;
+      --green-light: #a8c9a0;
+      --green-pale: #ccddc8;
+      --green-faint: #edf2eb;
+      --text: #2a3a26;
+      --text-mid: #4a6741;
+      --text-muted: #9ab090;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); font-family: 'Lato', sans-serif; }
+
+    /* Header */
+    #header {
+      background: var(--header);
+      padding: 14px 20px 12px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner { max-width: 480px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: #e8f0e5;
+      letter-spacing: -0.3px;
+    }
+    #sync-status { font-size: 11px; color: var(--green-light); display: flex; align-items: center; gap: 5px; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-light); display: inline-block; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--green-light); margin: 8px 0 5px; }
+    .progress-bar { height: 4px; background: #2a4525; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-dark)); border-radius: 3px; transition: width 0.5s ease; }
+
+    .filters { display: flex; gap: 7px; margin-top: 10px; align-items: center; }
+    .filter-btn {
+      padding: 5px 13px; border-radius: 20px;
+      border: 1.5px solid var(--green); background: none;
+      font-family: 'Lato', sans-serif; font-size: 13px;
+      color: #c5dfc0; cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn.active { background: var(--green); color: #fff; }
+    #clear-btn {
+      margin-left: auto; background: none; border: none;
+      color: var(--green-light); font-family: 'Lato', sans-serif;
+      font-size: 12px; cursor: pointer; display: none;
+    }
+
+    /* List */
+    #list { max-width: 480px; margin: 0 auto; padding: 14px 12px 100px; }
+
+    .cat-section { margin-bottom: 8px; }
+    .cat-header {
+      padding: 8px 14px 4px;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: #6a8f62;
+    }
+    .cat-card {
+      background: var(--card); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 1px 6px rgba(61,92,54,0.07);
+    }
+    .item-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 14px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .item-row:active { background: rgba(74,103,65,0.08); }
+    .divider { height: 1px; background: var(--green-faint); margin-left: 46px; }
+
+    .check-box {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.2s;
+    }
+    .check-box.done { background: var(--green); border-color: var(--green); }
+
+    .item-name { font-size: 15px; color: var(--text); flex: 1; transition: all 0.2s; }
+    .item-name.done { text-decoration: line-through; color: var(--text-muted); }
+
+    .delete-btn {
+      opacity: 0; font-size: 18px; color: var(--green);
+      background: none; border: none; cursor: pointer;
+      padding: 2px 6px; border-radius: 6px;
+      transition: opacity 0.15s; line-height: 1;
+    }
+    .item-row:hover .delete-btn { opacity: 1; }
+
+    .empty { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 15px; }
+
+    /* FAB */
+    #fab {
+      position: fixed; bottom: 28px; right: 24px;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--green-deep); color: var(--bg);
+      border: none; font-size: 28px; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(61,92,54,0.35);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s; z-index: 100;
+    }
+    #fab:active { transform: scale(0.94); }
+
+    /* Modal */
+    #modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.3); z-index: 200;
+      align-items: flex-end; justify-content: center;
+    }
+    .modal-box {
+      background: var(--bg); border-radius: 20px 20px 0 0;
+      padding: 24px 20px max(36px, env(safe-area-inset-bottom));
+      width: 100%; max-width: 480px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-box h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; color: var(--text); font-weight: 700;
+    }
+    input[type=text], select {
+      font-family: 'Lato', sans-serif; font-size: 14px;
+      padding: 10px 14px; border: 1.5px solid var(--green-pale);
+      border-radius: 10px; background: #fff; color: var(--text);
+      outline: none; width: 100%;
+    }
+    input[type=text]:focus, select:focus { border-color: var(--green); }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-add {
+      flex: 1; background: var(--green); color: #fff;
+      border: none; border-radius: 10px; padding: 11px;
+      font-family: 'Lato', sans-serif; font-size: 14px;
+      font-weight: 700; cursor: pointer;
+    }
+    .btn-cancel {
+      flex: 1; background: none; border: 1.5px solid var(--green-pale);
+      border-radius: 10px; padding: 11px;
+      font-family: 'Lato', sans-serif; font-size: 14px;
+      color: var(--text-mid); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <h1>Živić Lista 🛒</h1>
+        <div id="sync-status"></div>
+      </div>
+      <div class="progress-labels">
+        <span id="count-done">0 kupljeno</span>
+        <span id="count-needed">0 ostalo</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="filters">
+        <button class="filter-btn active" id="filter-sve"    onclick="setFilter('sve')">Sve</button>
+        <button class="filter-btn"        id="filter-needed" onclick="setFilter('needed')">Treba</button>
+        <button class="filter-btn"        id="filter-done"   onclick="setFilter('done')">Kupljeno</button>
+        <button id="clear-btn" onclick="clearChecked()">resetiraj ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="list"></div>
+
+  <button id="fab" onclick="openAdd()">+</button>
+
+  <div id="modal" onclick="closeAdd()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2>Dodaj na listu</h2>
+      <input type="text" id="new-item-input" placeholder="Naziv artikla..." onkeydown="handleAddKey(event)" />
+      <select id="new-item-cat"></select>
+      <div class="modal-btns">
+        <button class="btn-add" onclick="addItem()">Dodaj</button>
+        <button class="btn-cancel" onclick="closeAdd()">Odustani</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
